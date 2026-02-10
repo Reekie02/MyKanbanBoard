@@ -15,8 +15,8 @@ const Navbar = ({ user, setEditingProfile }) => {
                         className="w-10 h-10 rounded-full border-2 border-[#198bcd] shadow-sm"
                     />
                     <div>
-                        <p className="text-xs font-medium">Bentornato,</p>
-                        <p className="text-sm font-bold text-[#198bcd]">{user.displayName || "Utente"}</p>
+                        <p className="text-xs font-medium">Welcome,</p>
+                        <p className="text-sm font-bold text-[#198bcd]">{user.displayName || "Guest"}</p>
                     </div>
                 </div>
 
