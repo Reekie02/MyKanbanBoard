@@ -7,10 +7,11 @@ import { arrayMove, SortableContext } from '@dnd-kit/sortable';
 import { createPortal } from 'react-dom';
 import confetti from 'canvas-confetti';
 import { onAuthStateChanged, updateProfile } from 'firebase/auth';
-import { auth, signInWithGoogle } from './firebase';
+import { auth, loginAnonymous, loginEmail, registerEmail, signInWithGoogle } from './firebase';
 import Navbar from './components/Navbar';
 import UpdateProfile from './components/UpdateProfile';
 import { toast, Toaster } from 'sonner';
+import { Eye, EyeClosed } from 'lucide-react';
 
 function App() {
 
@@ -28,6 +29,11 @@ function App() {
   const [newDisplayName, setNewDisplayName] = useState(user?.displayName || "")
 
   const [activeTask, setActiveTask] = useState(null)
+
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -52,16 +58,75 @@ function App() {
   if (loading) return <div className='h-screen flex items-center justify-center'>CARICAMENTO...</div>
 
   if (!user) {
+
+    const handleEmailAuth = async (e) => {
+      e.preventDefault();
+      try {
+        if (isRegistering) await registerEmail(email, password);
+        else await loginEmail(email, password);
+      } catch (error) {
+        toast.error("Errore: " + error.message);
+      }
+    };
+
     return (
-      <div className="h-screen flex flex-col items-center justify-center">
-        <h1 className="text-3xl font-bold mb-6">Benvenuto nella tua <span className=''>Kanban Board</span></h1>
-        <button
-          onClick={signInWithGoogle}
-          className="bg-white border p-3 rounded-lg shadow-sm hover:shadow-md flex items-center gap-2 transition-all"
-        >
-          <img src="https://www.gstatic.com/firebase/explore/google.svg" className="w-6" alt="google" />
-          Accedi con Google
-        </button>
+      <div className="h-screen flex items-center justify-center p-4">
+        <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-gray-100 text-gray-400">
+          <div className="text-center mb-8">
+            <h1 className="text-3xl font-black uppercase tracking-widest text-[#198bcd] italic">
+              Kanban Board
+            </h1>
+            <p className="text-gray-400 text-sm mt-2">Organizza il tuo lavoro in modo semplice</p>
+          </div>
+
+          <form onSubmit={handleEmailAuth} className="flex flex-col gap-3 text-black">
+            <input
+              type="email" placeholder="Email" value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="p-3 bg-gray-50 rounded-xl outline-none focus:ring-2 focus:ring-blue-400 transition-all"
+            />
+            <div className='relative'>
+              <input
+                type={showPassword ? "text" : "password"} placeholder="Password" value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="p-3 bg-gray-50 rounded-xl outline-none focus:ring-2 focus:ring-blue-400 transition-all w-full"
+              />
+              <button
+                onClick={() => setShowPassword(!showPassword)}
+                className='cursor-pointer absolute right-5 top-1/2 -translate-y-1/2'
+              >
+                {!showPassword ? <Eye /> : <EyeClosed />}
+              </button>
+            </div>
+            <button type='submit' className="bg-[#198bcd] text-white p-3 rounded-xl font-bold shadow-lg shadow-blue-100 mt-2 cursor-pointer">
+              {isRegistering ? "Crea Account" : "Accedi"}
+            </button>
+          </form>
+
+          <div className="relative my-8">
+            <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-gray-100"></span></div>
+            <div className="relative flex justify-center text-xs uppercase"><span className="bg-white px-2 text-gray-400 font-bold">Oppure</span></div>
+          </div>
+
+          {/* Social & Guest Access */}
+          <div className="flex flex-col gap-3">
+            <button onClick={signInWithGoogle} className="flex items-center justify-center gap-3 p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-all font-medium cursor-pointer">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Google_Favicon_2025.svg/1280px-Google_Favicon_2025.svg.png" className="w-5" />
+              Continua con Google
+            </button>
+
+            <button onClick={loginAnonymous} className="p-3 text-gray-500 text-sm font-bold hover:text-gray-800 transition-all cursor-pointer">
+              Entra come Ospite (Dati temporanei)
+            </button>
+          </div>
+
+          <p className="text-center text-xs mt-8 text-gray-400">
+            {isRegistering ? "Hai già un account?" : "Non hai un account?"}
+            <button onClick={() => setIsRegistering(!isRegistering)} className="text-[#198bcd] font-bold ml-1 underline cursor-pointer">
+              {isRegistering ? "Accedi" : "Registrati"}
+            </button>
+          </p>
+        </div>
       </div>
     );
   }
