@@ -110,7 +110,7 @@ const TaskCard = ({ task, columnId, deleteTask, updateTask, editingTaskId, setEd
                         </div>
                     ) : (
                         <>
-                            <p className="text-sm text-[#181818] flex-1 leading-relaxed" >
+                            <div className="text-sm text-[#181818] flex-1 leading-relaxed" >
                                 {task.content.trim() || "✍🏻 Clicca per modificare..."}
                                 <div className={`flex justify-end pt-2 ${task.deadline ? 'hidden' : 'block'}`}>
                                     <button
@@ -127,7 +127,7 @@ const TaskCard = ({ task, columnId, deleteTask, updateTask, editingTaskId, setEd
                                         <Trash2 size={16} />
                                     </button>
                                 </div>
-                            </p>
+                            </div>
                         </>
                     )}
                 </div>

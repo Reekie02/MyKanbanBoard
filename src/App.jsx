@@ -6,8 +6,14 @@ import { DndContext, DragOverlay, PointerSensor, rectIntersection, useSensor, us
 import { arrayMove, SortableContext } from '@dnd-kit/sortable';
 import { createPortal } from 'react-dom';
 import confetti from 'canvas-confetti';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth, signInWithGoogle } from './firebase';
 
 function App() {
+
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
+
   const [columns, setColumns] = useState(() => {
     const saved = localStorage.getItem("kanban-data")
     return saved ? JSON.parse(saved) : initialData
@@ -15,9 +21,44 @@ function App() {
 
   const [editingTaskId, setEditingTaskId] = useState(null)
 
+  const [activeTask, setActiveTask] = useState(null)
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      }
+    })
+  )
+
   useEffect(() => {
     localStorage.setItem("kanban-data", JSON.stringify(columns))
   }, [columns])
+
+  useEffect(() => {
+    const unsuscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser)
+      setLoading(false)
+    })
+    return () => unsuscribe()
+  }, [])
+
+  if (loading) return <div className='h-screen flex items-center justify-center'>CARICAMENTO...</div>
+
+  if (!user) {
+    return (
+      <div className="h-screen flex flex-col items-center justify-center bg-gray-50">
+        <h1 className="text-3xl font-bold mb-6">Benvenuto nella tua Kanban Board</h1>
+        <button
+          onClick={signInWithGoogle}
+          className="bg-white border p-3 rounded-lg shadow-sm hover:shadow-md flex items-center gap-2 transition-all"
+        >
+          <img src="https://www.gstatic.com/firebase/explore/google.svg" className="w-6" alt="google" />
+          Accedi con Google
+        </button>
+      </div>
+    );
+  }
 
   const titleColors = {
     "Da Fare": "text-red-500",
@@ -74,16 +115,6 @@ function App() {
       return col
     }))
   }
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 8,
-      }
-    })
-  )
-
-  const [activeTask, setActiveTask] = useState(null)
 
   const handleDragStart = (event) => {
     const { active } = event;
