@@ -13,8 +13,14 @@ const UpdateProfile = ({ newDisplayName, setNewDisplayName, setEditingProfile, h
                         <div className="flex flex-col gap-1">
                             <label className="text-[10px] font-bold text-gray-400 uppercase">Nome Visualizzato</label>
                             <input
+                                autoFocus
                                 className="bg-gray-100 p-3 rounded-xl outline-none focus:ring-2 focus:ring-blue-400 transition-all text-gray-500"
                                 value={newDisplayName}
+                                onFocus={(e) => {
+                                    const val = e.target.value;
+                                    e.target.value = "";
+                                    e.target.value = val;
+                                }}
                                 onChange={(e) => setNewDisplayName(e.target.value)}
                                 onKeyDown={(e) => {
                                     if (e.key === "Enter") {

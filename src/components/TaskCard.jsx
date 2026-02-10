@@ -12,6 +12,12 @@ const TaskCard = ({ task, columnId, deleteTask, updateTask, editingTaskId, setEd
         setEditingTaskId(null);
     };
 
+    const handleBlur = (e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+            handleSave()
+        }
+    }
+
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
         id: task.id,
     })
@@ -57,7 +63,19 @@ const TaskCard = ({ task, columnId, deleteTask, updateTask, editingTaskId, setEd
             >
                 <div className="flex justify-between items-center gap-2">
                     {isEditing ? (
-                        <div className="flex-1 flex flex-col gap-3" onPointerDown={(e) => e.stopPropagation()}>
+                        <div className="flex-1 flex flex-col gap-3"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onBlur={handleBlur}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    e.preventDefault()
+                                    handleSave()
+                                }
+                                if (e.key === 'Escape') {
+                                    setTempContent(task.content)
+                                    setEditingTaskId(false)
+                                }
+                            }}>
 
                             <textarea
                                 autoFocus
@@ -66,12 +84,12 @@ const TaskCard = ({ task, columnId, deleteTask, updateTask, editingTaskId, setEd
                                     e.target.value = '';
                                     e.target.value = val;
                                 }}
-                                className={`text-blue-500 text-sm font-medium bg-transparent outline-none resize-none border-b border-blue-300 focus:border-blue-500 pb-1`}
+                                className={`text-blue-500 text-sm font-medium bg-transparent outline-none resize-none border-b border-blue-300 focus:border-blue-500 pb-1 h-50`}
                                 value={tempContent}
                                 onChange={(e) => setTempContent(e.target.value)}
                                 placeholder="Cosa devi fare?"
                                 rows={2}
-                                onBlur={handleSave}
+                                // onBlur={handleSave}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') {
                                         if (!e.shiftKey) {

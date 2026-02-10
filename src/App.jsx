@@ -10,6 +10,7 @@ import { onAuthStateChanged, updateProfile } from 'firebase/auth';
 import { auth, signInWithGoogle } from './firebase';
 import Navbar from './components/Navbar';
 import UpdateProfile from './components/UpdateProfile';
+import { toast, Toaster } from 'sonner';
 
 function App() {
 
@@ -52,8 +53,8 @@ function App() {
 
   if (!user) {
     return (
-      <div className="h-screen flex flex-col items-center justify-center bg-gray-50">
-        <h1 className="text-3xl font-bold mb-6">Benvenuto nella tua Kanban Board</h1>
+      <div className="h-screen flex flex-col items-center justify-center">
+        <h1 className="text-3xl font-bold mb-6">Benvenuto nella tua <span className=''>Kanban Board</span></h1>
         <button
           onClick={signInWithGoogle}
           className="bg-white border p-3 rounded-lg shadow-sm hover:shadow-md flex items-center gap-2 transition-all"
@@ -71,10 +72,16 @@ function App() {
         displayName: newDisplayName,
       })
       setEditingProfile(false)
-      alert("profilo aggiornato!")
+      toast.success('Profilo aggiornato con successo!', {
+        description: `Ora ti chiameremo ${newDisplayName ? newDisplayName : user?.displayName}`,
+        duration: 3000,
+      })
 
     } catch (error) {
       console.error("Errore aggiornamento: ", error)
+      toast.error('Ops! Qualcosa è andato storto!', {
+        description: "Riprova tra qualche istante"
+      })
     }
   }
 
@@ -196,6 +203,7 @@ function App() {
   return (
 
     <>
+      <Toaster position='top-center' richColors />
       <DndContext
         collisionDetection={rectIntersection}
         onDragStart={handleDragStart}
