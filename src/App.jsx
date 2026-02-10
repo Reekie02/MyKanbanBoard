@@ -6,8 +6,10 @@ import { DndContext, DragOverlay, PointerSensor, rectIntersection, useSensor, us
 import { arrayMove, SortableContext } from '@dnd-kit/sortable';
 import { createPortal } from 'react-dom';
 import confetti from 'canvas-confetti';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, updateProfile } from 'firebase/auth';
 import { auth, signInWithGoogle } from './firebase';
+import Navbar from './components/Navbar';
+import UpdateProfile from './components/UpdateProfile';
 
 function App() {
 
@@ -20,6 +22,9 @@ function App() {
   });
 
   const [editingTaskId, setEditingTaskId] = useState(null)
+
+  const [editingProfile, setEditingProfile] = useState(false)
+  const [newDisplayName, setNewDisplayName] = useState(user?.displayName || "")
 
   const [activeTask, setActiveTask] = useState(null)
 
@@ -58,6 +63,19 @@ function App() {
         </button>
       </div>
     );
+  }
+
+  const handleUpdateProfile = async () => {
+    try {
+      await updateProfile(auth.currentUser, {
+        displayName: newDisplayName,
+      })
+      setEditingProfile(false)
+      alert("profilo aggiornato!")
+
+    } catch (error) {
+      console.error("Errore aggiornamento: ", error)
+    }
   }
 
   const titleColors = {
@@ -185,6 +203,9 @@ function App() {
         sensors={sensors}
       >
         <main className='px-22'>
+
+          <Navbar user={user} setEditingProfile={setEditingProfile} handleUpdateProfile={handleUpdateProfile} />
+
           <div className='py-10 text-center font-black my-22'>
             <h1 className='text-2xl/loose tracking-widest uppercase'>Welcome to:</h1>
             <h2 className='text-4xl tracking-widest uppercase italic text-[#198bcd]'>Kanban Board</h2>
@@ -216,6 +237,10 @@ function App() {
           document.body
         )}
       </DndContext>
+
+      {editingProfile && (
+        <UpdateProfile newDisplayName={newDisplayName} handleUpdateProfile={handleUpdateProfile} setNewDisplayName={setNewDisplayName} setEditingProfile={setEditingProfile} user={user} />
+      )}
     </>
   )
 }
